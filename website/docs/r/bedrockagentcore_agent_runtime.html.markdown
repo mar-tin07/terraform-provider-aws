@@ -57,6 +57,12 @@ resource "aws_bedrockagentcore_agent_runtime" "example" {
   agent_runtime_name = "example_agent_runtime"
   role_arn           = aws_iam_role.example.arn
 
+  cpu_configuration {
+    architecture = "X86_64"
+  }
+
+  platform_version = "V2"
+
   agent_runtime_artifact {
     container_configuration {
       container_uri = "${aws_ecr_repository.example.repository_url}:latest"
@@ -169,6 +175,7 @@ The following arguments are required:
 The following arguments are optional:
 
 * `authorizer_configuration` - (Optional) Authorization configuration for authenticating incoming requests. See [`authorizer_configuration`](#authorizer_configuration-block) below.
+* `cpu_configuration` - (Optional) CPU architecture configuration for the agent runtime. Defaults to `ARM64`. `X86_64` is supported only with platform version `V2`. Changing the architecture requires replacing the runtime. See [`cpu_configuration`](#cpu_configuration-block) below.
 * `description` - (Optional) Description of the agent runtime.
 * `environment_variables` - (Optional) Map of environment variables to pass to the container.
 * `filesystem_configuration` - (Optional) List of filesystems to mount into the agent runtime. Up to 5 entries are supported. Each entry is one of session storage, Amazon S3 Files access point, or Amazon EFS access point. See [`filesystem_configuration`](#filesystem_configuration-block) below.
@@ -178,6 +185,12 @@ The following arguments are optional:
 * `region` - (Optional) Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the [provider configuration](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#aws-configuration-reference).
 * `request_header_configuration` - (Optional) Configuration for HTTP request headers that will be passed through to the runtime. See [`request_header_configuration`](#request_header_configuration-block) below.
 * `tags` - (Optional) Key-value map of resource tags. If configured with a provider [`default_tags` configuration block](https://registry.terraform.io/providers/hashicorp/aws/latest/docs#default_tags-configuration-block) present, tags with matching keys will overwrite those defined at the provider-level.
+
+### `cpu_configuration` Block
+
+The `cpu_configuration` block supports the following:
+
+* `architecture` - (Required) CPU architecture for the agent runtime. Valid values: `ARM64` and `X86_64`. `X86_64` requires platform version `V2`. Container images and native dependencies must be compatible with the selected architecture. The architecture cannot be changed after creation.
 
 ### `agent_runtime_artifact` Block
 

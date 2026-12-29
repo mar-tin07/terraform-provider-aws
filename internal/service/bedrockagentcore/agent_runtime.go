@@ -238,6 +238,23 @@ func (r *agentRuntimeResource) Schema(ctx context.Context, request resource.Sche
 				},
 			},
 			"authorizer_configuration": authorizerConfigurationBlock(ctx),
+			"cpu_configuration": schema.ListNestedBlock{
+				CustomType: fwtypes.NewListNestedObjectTypeOf[cpuConfigurationModel](ctx),
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(1),
+				},
+				PlanModifiers: []planmodifier.List{
+					listplanmodifier.RequiresReplace(),
+				},
+				NestedObject: schema.NestedBlockObject{
+					Attributes: map[string]schema.Attribute{
+						"architecture": schema.StringAttribute{
+							CustomType: fwtypes.StringEnumType[awstypes.AgentRuntimeArchitecture](),
+							Required:   true,
+						},
+					},
+				},
+			},
 			"filesystem_configuration": filesystemConfigurationBlock(ctx),
 			names.AttrNetworkConfiguration: schema.ListNestedBlock{
 				CustomType: fwtypes.NewListNestedObjectTypeOf[networkConfigurationModel](ctx),
@@ -979,6 +996,7 @@ type agentRuntimeResourceModel struct {
 	AgentRuntimeName           types.String                                                     `tfsdk:"agent_runtime_name"`
 	AgentRuntimeVersion        types.String                                                     `tfsdk:"agent_runtime_version"`
 	AuthorizerConfiguration    fwtypes.ListNestedObjectValueOf[authorizerConfigurationModel]    `tfsdk:"authorizer_configuration"`
+	CPUConfigurations          fwtypes.ListNestedObjectValueOf[cpuConfigurationModel]           `tfsdk:"cpu_configuration"`
 	Description                types.String                                                     `tfsdk:"description"`
 	EnvironmentVariables       fwtypes.MapOfString                                              `tfsdk:"environment_variables"`
 	FilesystemConfigurations   fwtypes.ListNestedObjectValueOf[filesystemConfigurationModel]    `tfsdk:"filesystem_configuration"`
@@ -992,6 +1010,10 @@ type agentRuntimeResourceModel struct {
 	TagsAll                    tftags.Map                                                       `tfsdk:"tags_all"`
 	Timeouts                   timeouts.Value                                                   `tfsdk:"timeouts"`
 	WorkloadIdentityDetails    fwtypes.ListNestedObjectValueOf[workloadIdentityDetailsModel]    `tfsdk:"workload_identity_details"`
+}
+
+type cpuConfigurationModel struct {
+	Architecture fwtypes.StringEnum[awstypes.AgentRuntimeArchitecture] `tfsdk:"architecture"`
 }
 
 type agentRuntimeArtifactModel struct {

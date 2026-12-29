@@ -1,0 +1,5 @@
+kind: enhancement
+time: 2026-12-24T14:09:00Z
+custom:
+    Body: Add `cpu_configuration` argument to `aws_bedrockagentcore_agent_runtime`
+    Impact: resource/aws_bedrockagentcore_agent_runtime
